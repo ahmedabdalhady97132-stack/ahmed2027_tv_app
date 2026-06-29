@@ -1,0 +1,26 @@
+{
+  "categories": [
+    {
+      "id": "sports",
+      "name": "قنوات رياضية",
+      "channels": [
+        {
+          "name": "بي إن سبورت Max 2",
+          "url": "http://het106c.metava.online/live/1515000000/index.m3u8?t=wJSQxd3H0PG48yQdfr8XYA&e=1782769021",
+          "logo": "https://via.placeholder.com/100"
+        }
+      ]
+    },
+    {
+      "id": "movies",
+      "name": "قنوات أفلام",
+      "channels": [
+        {
+          "name": "قناة الأفلام التجريبية",
+          "url": "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8",
+          "logo": "https://via.placeholder.com/100"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تطبيق البث المباشر</title>
+    <link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #121212;
+            color: #ffffff;
+            padding-bottom: 30px;
+        }
+        header {
+            background-color: #1e1e1e;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 3px solid #000;
+            font-size: 20px;
+            font-weight: bold;
+            color: #4CAF50;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .player-container {
+            width: 100%;
+            background-color: #000;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .video-js {
+            width: 100% !important;
+            height: 230px !important;
+        }
+        .container {
+            padding: 15px;
+        }
+        .category-section {
+            margin-bottom: 25px;
+        }
+        .category-title {
+            font-size: 18px;
+            margin-bottom: 12px;
+            border-right: 4px solid #4CAF50;
+            padding-right: 8px;
+            color: #ececec;
+        }
+        .channels-grid {
+            display: block;
+        }
+        .channel-card {
+            display: table;
+            width: 100%;
+            background-color: #1e1e1e;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            border: 1px solid #2d2d2d;
+            transition: background 0.2s;
+        }
+        .channel-card:active {
+            background-color: #2a2a2a;
+            border-color: #4CAF50;
+        }
+        .channel-logo-cell {
+            display: table-cell;
+            width: 60px;
+            vertical-align: middle;
+        }
+        .channel-logo {
+            width: 50px;
+            height: 50px;
+            border-radius: 6px;
+            object-fit: cover;
+            background-color: #2d2d2d;
+            display: block;
+        }
+        .channel-info-cell {
+            display: table-cell;
+            vertical-align: middle;
+            padding-right: 12px;
+        }
+        .channel-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .now-playing-bar {
+            background-color: #1a3c1e;
+            padding: 8px 15px;
+            font-size: 14px;
+            color: #81C784;
+            border-bottom: 1px solid #2d2d2d;
+        }
+    </style>
+</head>
+<body>
+
+    <header>📱 تطبيق البث المباشر المطور</header>
+
+    <div class="player-container">
+        <video id="my-video" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto" poster="https://via.placeholder.com/640x360/121212/ffffff?text=%D8%A7%D8%AE%D8%AA%D8%B1+%D9%82%D9%86%D8%A7%D8%A9+%D9%84%D9%84%D8%A8%D8%A6">
+            <p class="vjs-no-js">المشغل يحتاج لتفعيل الجافاسكربت لتشغيل البث.</p>
+        </video>
+        <div class="now-playing-bar" id="now-playing">المشغل جاهز ومستعد لاستقبال البث...</div>
+    </div>
+
+    <div class="container" id="main-content">
+        <div style="text-align: center; padding: 40px; color: #888;">جاري جلب قائمة القنوات والمباريات...</div>
+    </div>
+
+    <script src="https://vjs.zencdn.net/7.20.3/video.js"></script>
+    <script>
+        // إعداد مشغل الفيديو وتجهيزه
+        var player = videojs('my-video', {
+            fluid: true,
+            playbackRates: [0.5, 1, 1.5, 2]
+        });
+
+        // جلب البيانات من ملف data.json المخصص لك
+        fetch('data.json')
+            .then(response => response.json())
+            .then(data => {
+                var container = document.getElementById('main-content');
+                container.innerHTML = ''; // تفريغ نص التحميل
+
+                // الدوران حول كل قسم موجود في لوحة التحكم
+                data.categories.forEach(category => {
+                    var catSection = document.createElement('div');
+                    catSection.className = 'category-section';
+
+                    var catTitle = document.createElement('div');
+                    catTitle.className = 'category-title';
+                    catTitle.innerText = category.name;
+                    catSection.appendChild(catTitle);
+
+                    var grid = document.createElement('div');
+                    grid.className = 'channels-grid';
+
+                    // عرض القنوات التابعة للقسم
+                    category.channels.forEach(channel => {
+                        var card = document.createElement('div');
+                        card.className = 'channel-card';
+                        
+                        // عند الضغط على القناة يتم تشغيلها فوراً في الأعلى
+                        card.onclick = function() {
+                            playChannel(channel.url, channel.name);
+                        };
+
+                        var logoCell = document.createElement('div');
+                        logoCell.className = 'channel-logo-cell';
+                        var img = document.createElement('img');
+                        img.className = 'channel-logo';
+                        img.src = channel.logo || 'https://via.placeholder.com/100';
+                        logoCell.appendChild(img);
+
+                        var infoCell = document.createElement('div');
+                        infoCell.className = 'channel-info-cell';
+                        var name = document.createElement('div');
+                        name.className = 'channel-name';
+                        name.innerText = channel.name;
+                        infoCell.appendChild(name);
+
+                        card.appendChild(logoCell);
+                        card.appendChild(infoCell);
+                        grid.appendChild(card);
+                    });
+
+                    catSection.appendChild(grid);
+                    container.appendChild(catSection);
+                });
+            })
+            .catch(err => {
+                document.getElementById('main-content').innerHTML = '<div style="text-align: center; color: #ff5252; padding: 20px;">حدث خطأ أثناء جلب القنوات، تأكد من وجود ملف data.json بجانب هذا الملف!</div>';
+            });
+
+        // دالة تشغيل القناة في المشغل وتحديث اسم القناة الفعالة
+        function playChannel(url, name) {
+            document.getElementById('now-playing').innerText = "أنت تشاهد الآن: " + name;
+            player.src({
+                src: url,
+                type: 'application/x-mpegURL'
+            });
+            player.play();
+            // صعود الشاشة لأعلى لمشاهدة الفيديو مباشرة على الهاتف
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
