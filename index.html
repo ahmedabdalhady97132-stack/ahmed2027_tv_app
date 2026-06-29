@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>تطبيق البث المباشر</title>
+    <title>ALKabeer TV Clone</title>
+    <!-- مشغل البث الشهير -->
     <link href="https://vjs.zencdn.net/7.20.3/video-js.css" rel="stylesheet" />
     <style>
         * {
@@ -11,188 +12,282 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
-            background-color: #121212;
+            background-color: #7997be; /* اللون الخلفي اللبني مثل الصورة */
             color: #ffffff;
-            padding-bottom: 30px;
+            padding-bottom: 70px; /* مساحة للشريط السفلي */
         }
+        /* الشريط العلوي الأزرق */
         header {
-            background-color: #1e1e1e;
+            background-color: #0257b4;
             padding: 15px;
-            text-align: center;
-            border-bottom: 3px solid #000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
             font-size: 20px;
             font-weight: bold;
-            color: #4CAF50;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
-        }
-        .player-container {
-            width: 100%;
-            background-color: #000;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.2);
             position: sticky;
             top: 0;
-            z-index: 999;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+            z-index: 100;
         }
-        .video-js {
-            width: 100% !important;
-            height: 230px !important;
+        .header-title {
+            flex-grow: 1;
+            text-align: center;
+            color: #ffffff;
+        }
+        .menu-icon, .search-icon {
+            font-size: 22px;
+            cursor: pointer;
+            width: 30px;
         }
         .container {
             padding: 15px;
         }
-        .category-section {
-            margin-bottom: 25px;
+        
+        /* 1. تصميم الواجهة الرئيسية: أزرار الفئات العريضة الطولية */
+        .category-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
         }
-        .category-title {
-            font-size: 18px;
-            margin-bottom: 12px;
-            border-right: 4px solid #4CAF50;
-            padding-right: 8px;
-            color: #ececec;
+        .category-btn {
+            background-color: #12609b;
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            padding: 18px 10px;
+            border-radius: 12px;
+            border: 3px solid #8ba8cc;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .category-btn:active {
+            background-color: #0a4878;
+            transform: scale(0.98);
+        }
+
+        /* 2. تصميم واجهة القنوات المتراصة (شبكة Grid) */
+        .channels-view {
+            display: none; /* مخفية في البداية */
+        }
+        .back-btn {
+            background-color: #0257b4;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
         }
         .channels-grid {
-            display: block;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* قناتين في السطر */
+            gap: 12px;
         }
         .channel-card {
-            display: table;
-            width: 100%;
-            background-color: #1e1e1e;
-            border-radius: 8px;
-            padding: 10px;
-            margin-bottom: 10px;
+            background-color: #12609b;
+            border-radius: 10px;
+            padding: 12px;
+            text-align: center;
             cursor: pointer;
-            border: 1px solid #2d2d2d;
-            transition: background 0.2s;
+            border: 2px solid #8ba8cc;
         }
         .channel-card:active {
-            background-color: #2a2a2a;
-            border-color: #4CAF50;
-        }
-        .channel-logo-cell {
-            display: table-cell;
-            width: 60px;
-            vertical-align: middle;
+            background-color: #0a4878;
         }
         .channel-logo {
-            width: 50px;
-            height: 50px;
-            border-radius: 6px;
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
             object-fit: cover;
-            background-color: #2d2d2d;
-            display: block;
-        }
-        .channel-info-cell {
-            display: table-cell;
-            vertical-align: middle;
-            padding-right: 12px;
+            margin-bottom: 8px;
+            background-color: #ffffff;
         }
         .channel-name {
-            font-size: 16px;
-            font-weight: 600;
-            color: #ffffff;
-        }
-        .now-playing-bar {
-            background-color: #1a3c1e;
-            padding: 8px 15px;
             font-size: 14px;
-            color: #81C784;
-            border-bottom: 1px solid #2d2d2d;
+            font-weight: bold;
+        }
+
+        /* 3. الشاشة المنبثقة للمشغل */
+        .player-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .close-btn {
+            background-color: #cf2027;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* 4. الشريط السفلي للتنقل */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0; left: 0; width: 100%;
+            background-color: #0257b4;
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            box-shadow: 0 -3px 6px rgba(0,0,0,0.2);
+            z-index: 90;
+        }
+        .nav-item {
+            text-align: center;
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: bold;
+            opacity: 0.8;
+        }
+        .nav-item.active {
+            opacity: 1;
+            color: #a4caff;
+        }
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 2px;
         }
     </style>
 </head>
 <body>
 
-    <header>📱 تطبيق البث المباشر المطور</header>
+    <!-- الشريط العلوي المستوحى من صورتك -->
+    <header>
+        <div class="menu-icon">☰</div>
+        <div class="header-title" id="headerTitle">ALKabeer TV</div>
+        <div class="search-icon">🔍</div>
+    </header>
 
-    <div class="player-container">
-        <video id="my-video" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto" poster="https://via.placeholder.com/640x360/121212/ffffff?text=%D8%A7%D8%AE%D8%AA%D8%B1+%D9%82%D9%86%D8%A7%D8%A9+%D9%84%D9%84%D8%A8%D8%A6">
-            <p class="vjs-no-js">المشغل يحتاج لتفعيل الجافاسكربت لتشغيل البث.</p>
-        </video>
-        <div class="now-playing-bar" id="now-playing">المشغل جاهز ومستعد لاستقبال البث...</div>
+    <div class="container">
+        <!-- شاشة الأقسام الرئيسية -->
+        <div class="category-list" id="categoryList">
+            <!-- جاري تحميل الأقسام تلقائياً هنا -->
+        </div>
+
+        <!-- شاشة شبكة القنوات المتراصة (مخفية وتظهر عند الضغط) -->
+        <div class="channels-view" id="channelsView">
+            <button class="back-btn" onclick="showCategories()">🔙 العودة للرئيسية</button>
+            <div class="channels-grid" id="channelsGrid"></div>
+        </div>
     </div>
 
-    <div class="container" id="main-content">
-        <div style="text-align: center; padding: 40px; color: #888;">جاري جلب قائمة القنوات والمباريات...</div>
+    <!-- مشغل الفيديو المنبثق -->
+    <div class="player-modal" id="playerModal">
+        <div style="width:100%; max-width:640px;">
+            <video id="my-video" class="video-js vjs-default-skin vjs-big-play-centered" controls preload="auto"></video>
+        </div>
+        <button class="close-btn" onclick="closePlayer()">إغلاق البث</button>
+    </div>
+
+    <!-- شريط التنقل السفلي كما في الصورة -->
+    <div class="bottom-nav">
+        <div class="nav-item active">
+            <div class="nav-icon">📺</div>
+            <div>LIVE TV</div>
+        </div>
+        <div class="nav-item">
+            <div class="nav-icon">📅</div>
+            <div>LIVE EVENT</div>
+        </div>
     </div>
 
     <script src="https://vjs.zencdn.net/7.20.3/video.js"></script>
     <script>
-        // إعداد مشغل الفيديو وتجهيزه
-        var player = videojs('my-video', {
-            fluid: true,
-            playbackRates: [0.5, 1, 1.5, 2]
-        });
+        var player = videojs('my-video', { fluid: true });
+        var globalData = null;
 
-        // جلب البيانات من ملف data.json المخصص لك
+        // جلب البيانات الأساسية من ملف data.json السحابي الخاص بك
         fetch('data.json')
             .then(response => response.json())
             .then(data => {
-                var container = document.getElementById('main-content');
-                container.innerHTML = ''; // تفريغ نص التحميل
+                globalData = data;
+                var catList = document.getElementById('categoryList');
+                catList.innerHTML = '';
 
-                // الدوران حول كل قسم موجود في لوحة التحكم
+                // توليد أزرار الفئات الكبيرة والعريضة تلقائياً
                 data.categories.forEach(category => {
-                    var catSection = document.createElement('div');
-                    catSection.className = 'category-section';
-
-                    var catTitle = document.createElement('div');
-                    catTitle.className = 'category-title';
-                    catTitle.innerText = category.name;
-                    catSection.appendChild(catTitle);
-
-                    var grid = document.createElement('div');
-                    grid.className = 'channels-grid';
-
-                    // عرض القنوات التابعة للقسم
-                    category.channels.forEach(channel => {
-                        var card = document.createElement('div');
-                        card.className = 'channel-card';
-                        
-                        // عند الضغط على القناة يتم تشغيلها فوراً في الأعلى
-                        card.onclick = function() {
-                            playChannel(channel.url, channel.name);
-                        };
-
-                        var logoCell = document.createElement('div');
-                        logoCell.className = 'channel-logo-cell';
-                        var img = document.createElement('img');
-                        img.className = 'channel-logo';
-                        img.src = channel.logo || 'https://via.placeholder.com/100';
-                        logoCell.appendChild(img);
-
-                        var infoCell = document.createElement('div');
-                        infoCell.className = 'channel-info-cell';
-                        var name = document.createElement('div');
-                        name.className = 'channel-name';
-                        name.innerText = channel.name;
-                        infoCell.appendChild(name);
-
-                        card.appendChild(logoCell);
-                        card.appendChild(infoCell);
-                        grid.appendChild(card);
-                    });
-
-                    catSection.appendChild(grid);
-                    container.appendChild(catSection);
+                    var btn = document.createElement('div');
+                    btn.className = 'category-btn';
+                    btn.innerText = category.name;
+                    btn.onclick = function() {
+                        showChannels(category.id, category.name);
+                    };
+                    catList.appendChild(btn);
                 });
             })
             .catch(err => {
-                document.getElementById('main-content').innerHTML = '<div style="text-align: center; color: #ff5252; padding: 20px;">حدث خطأ أثناء جلب القنوات، تأكد من وجود ملف data.json بجانب هذا الملف!</div>';
+                document.getElementById('categoryList').innerHTML = '<div style="text-align:center; padding:20px;">خطأ في تحميل البيانات!</div>';
             });
 
-        // دالة تشغيل القناة في المشغل وتحديث اسم القناة الفعالة
-        function playChannel(url, name) {
-            document.getElementById('now-playing').innerText = "أنت تشاهد الآن: " + name;
-            player.src({
-                src: url,
-                type: 'application/x-mpegURL'
-            });
+        // دالة فتح شبكة القنوات المتراصة عند الضغط على فئة
+        function showChannels(categoryId, categoryName) {
+            document.getElementById('categoryList').style.display = 'none';
+            document.getElementById('channelsView').style.display = 'block';
+            document.getElementById('headerTitle').innerText = categoryName;
+
+            var grid = document.getElementById('channelsGrid');
+            grid.innerHTML = '';
+
+            var selectedCategory = globalData.categories.find(c => c.id === categoryId);
+            
+            if (selectedCategory) {
+                selectedCategory.channels.forEach(channel => {
+                    var card = document.createElement('div');
+                    card.className = 'channel-card';
+                    card.onclick = function() {
+                        openPlayer(channel.url);
+                    };
+
+                    var img = document.createElement('img');
+                    img.className = 'channel-logo';
+                    // إذا لم تضع لوجو مخصص، سيضع تطبيقنا لوجو تلفزيون أنيق تلقائياً ليناسب شبكة قنوات بين
+                    img.src = channel.logo && channel.logo.includes('placeholder') ? 'https://img.icons8.com/color/96/television.png' : channel.logo;
+
+                    var name = document.createElement('div');
+                    name.className = 'channel-name';
+                    name.innerText = channel.name;
+
+                    card.appendChild(img);
+                    card.appendChild(name);
+                    grid.appendChild(card);
+                });
+            }
+        }
+
+        // دالة العودة لشاشة الفئات الرئيسية
+        function showCategories() {
+            document.getElementById('channelsView').style.display = 'none';
+            document.getElementById('categoryList').style.display = 'flex';
+            document.getElementById('headerTitle').innerText = 'ALKabeer TV';
+        }
+
+        function openPlayer(url) {
+            document.getElementById('playerModal').style.display = 'flex';
+            player.src({ src: url, type: 'application/x-mpegURL' });
             player.play();
-            // صعود الشاشة لأعلى لمشاهدة الفيديو مباشرة على الهاتف
-            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+
+        function closePlayer() {
+            player.pause();
+            document.getElementById('playerModal').style.display = 'none';
         }
     </script>
 </body>
-</html>
+</html>    
